@@ -3,507 +3,309 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ян Примус | Карта отзывов и публичных упоминаний</title>
-  <meta name="description" content="Клиентская схема сбора и анализа отзывов и публичных упоминаний ресторана Ян Примус: источники, Exa API, аналитика и путь автоматизации.">
+  <title>Ян Примус | Мониторинг отзывов и упоминаний</title>
+  <meta name="description" content="Клиентская схема поиска, анализа и автоматизации мониторинга отзывов и публичных упоминаний ресторана Ян Примус.">
   <style>
     :root {
-      --ink: #1c140c;
-      --muted: #705f4a;
-      --paper: #f7efe1;
-      --paper-2: #fff9ed;
-      --dark: #20120b;
-      --dark-2: #342015;
-      --amber: #d99230;
-      --amber-2: #f3c46d;
-      --green: #3f7456;
-      --red: #a94232;
-      --line: rgba(82, 48, 24, .18);
-      --shadow: 0 22px 60px rgba(32, 18, 11, .20);
+      --bg: #f6f0e6;
+      --paper: #fffaf1;
+      --ink: #23170f;
+      --muted: #6e6257;
+      --line: #dfd1bf;
+      --accent: #b46b2a;
+      --accent-soft: #f1dfc7;
+      --green: #315f4b;
+      --red: #9a3c31;
       --radius: 8px;
     }
 
-    * { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      background: var(--paper);
+    * {
+      box-sizing: border-box;
     }
 
     body {
       margin: 0;
       color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(217, 146, 48, .16), transparent 28%),
-        radial-gradient(circle at 88% 2%, rgba(63, 116, 86, .12), transparent 30%),
-        linear-gradient(180deg, #fbf4e7 0%, #f4ead8 46%, #efe0c8 100%);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.55;
+      background: var(--bg);
     }
 
     a {
-      color: inherit;
-      text-decoration-color: rgba(217, 146, 48, .65);
+      color: var(--ink);
+      text-decoration-color: rgba(180, 107, 42, .55);
       text-underline-offset: 4px;
     }
 
     .page {
-      width: min(1180px, calc(100% - 40px));
+      width: min(1040px, calc(100% - 32px));
       margin: 0 auto;
+      padding: 28px 0 56px;
     }
 
-    .topbar {
+    .topline {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 24px;
-      padding: 14px 0;
+      gap: 20px;
+      padding-bottom: 16px;
       color: var(--muted);
       font-size: 13px;
-      letter-spacing: .08em;
+      letter-spacing: .06em;
       text-transform: uppercase;
-    }
-
-    .brand-mark {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      color: var(--ink);
-      font-weight: 800;
-    }
-
-    .brand-mark span:first-child {
-      display: inline-grid;
-      place-items: center;
-      width: 34px;
-      height: 34px;
-      border: 1px solid rgba(217, 146, 48, .45);
-      background: var(--dark);
-      color: var(--amber-2);
-      border-radius: 50%;
-      letter-spacing: 0;
-      font-family: Georgia, serif;
-      font-size: 17px;
+      border-bottom: 1px solid var(--line);
     }
 
     .hero {
-      position: relative;
       display: grid;
-      grid-template-columns: minmax(0, .82fr) minmax(440px, 1.18fr);
+      grid-template-columns: minmax(0, 1.35fr) minmax(280px, .65fr);
       gap: 24px;
-      align-items: stretch;
-      padding: 24px;
-      min-height: 0;
-      overflow: hidden;
-      color: #fff4df;
-      background:
-        linear-gradient(132deg, rgba(32, 18, 11, .98), rgba(53, 31, 20, .94) 45%, rgba(22, 16, 13, .98)),
-        repeating-linear-gradient(90deg, rgba(255,255,255,.04) 0 1px, transparent 1px 58px);
-      border: 1px solid rgba(255, 244, 223, .14);
-      box-shadow: var(--shadow);
-      border-radius: var(--radius);
-      isolation: isolate;
-    }
-
-    .hero::before {
-      content: "";
-      position: absolute;
-      inset: -20% -8% auto auto;
-      width: 420px;
-      height: 420px;
-      background: radial-gradient(circle, rgba(217, 146, 48, .30), rgba(217, 146, 48, .02) 56%, transparent 70%);
-      filter: blur(2px);
-      z-index: -1;
-    }
-
-    .hero::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0 0;
-      height: 7px;
-      background: linear-gradient(90deg, var(--amber), var(--green), var(--red), var(--amber-2));
+      padding: 28px 0 22px;
+      border-bottom: 1px solid var(--line);
     }
 
     .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      width: fit-content;
-      padding: 7px 10px;
-      color: var(--amber-2);
-      background: rgba(255, 255, 255, .06);
-      border: 1px solid rgba(243, 196, 109, .24);
-      border-radius: 999px;
-      font-size: 12px;
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 13px;
       font-weight: 800;
-      letter-spacing: .10em;
+      letter-spacing: .08em;
       text-transform: uppercase;
     }
 
     h1, h2, h3 {
       margin: 0;
-      font-family: Georgia, "Times New Roman", serif;
-      line-height: .98;
+      line-height: 1.08;
       letter-spacing: 0;
     }
 
     h1 {
-      max-width: 620px;
-      margin-top: 18px;
-      font-size: clamp(34px, 4.1vw, 54px);
+      max-width: 820px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(36px, 5vw, 62px);
       font-weight: 800;
     }
 
+    h2 {
+      font-size: clamp(24px, 2.6vw, 34px);
+    }
+
+    h3 {
+      font-size: 18px;
+    }
+
+    p {
+      margin: 0;
+    }
+
     .lead {
-      max-width: 620px;
-      margin: 18px 0 0;
-      color: rgba(255, 244, 223, .84);
-      font-size: clamp(15px, 1.35vw, 18px);
-      line-height: 1.38;
+      max-width: 760px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 19px;
+      line-height: 1.45;
     }
 
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 22px;
-    }
-
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      min-height: 30px;
-      padding: 6px 9px;
-      border: 1px solid rgba(255, 244, 223, .22);
-      border-radius: 999px;
-      color: rgba(255, 244, 223, .82);
-      background: rgba(255, 255, 255, .06);
-      font-size: 13px;
-    }
-
-    .source-map {
-      align-self: stretch;
-      display: grid;
-      grid-template-rows: auto 1fr auto;
-      min-height: 292px;
-      padding: 14px;
-      background:
-        linear-gradient(180deg, rgba(255, 249, 237, .10), rgba(255, 249, 237, .04)),
-        rgba(0, 0, 0, .18);
-      border: 1px solid rgba(255, 244, 223, .16);
+    .summary {
+      align-self: start;
+      padding: 18px;
+      background: var(--paper);
+      border: 1px solid var(--line);
       border-radius: var(--radius);
-      overflow: hidden;
     }
 
-    .map-title {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      color: rgba(255, 244, 223, .82);
-      font-size: 13px;
-      text-transform: uppercase;
-      letter-spacing: .08em;
+    .summary h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
     }
 
-    .map-grid {
-      position: relative;
+    .summary ul,
+    .card ul {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      gap: 14px;
-      margin: 16px 0;
-    }
-
-    .map-grid::before {
-      content: "";
-      position: absolute;
-      inset: 8% 12%;
-      background:
-        linear-gradient(90deg, transparent 49%, rgba(243,196,109,.28) 49% 51%, transparent 51%),
-        linear-gradient(0deg, transparent 49%, rgba(243,196,109,.28) 49% 51%, transparent 51%);
-      opacity: .75;
-      z-index: 0;
-    }
-
-    .node {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      min-height: 54px;
-      padding: 8px;
-      flex-direction: column;
-      justify-content: space-between;
-      background: rgba(20, 12, 8, .74);
-      border: 1px solid rgba(255, 244, 223, .18);
-      border-radius: var(--radius);
-      color: rgba(255, 244, 223, .78);
-      font-size: 10px;
-      line-height: 1.25;
-    }
-
-    .node strong {
-      color: #fff4df;
-      font-size: 12px;
-    }
-
-    .node.core {
-      grid-column: 2;
-      grid-row: 2;
-      background: linear-gradient(145deg, rgba(217, 146, 48, .92), rgba(119, 56, 35, .88));
-      color: #fff8e9;
-      border-color: rgba(255, 244, 223, .34);
-      transform: scale(1.04);
-      box-shadow: 0 18px 50px rgba(217, 146, 48, .25);
-    }
-
-    .node.core strong { color: #fff; }
-
-    .map-foot {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .mini-stat {
-      padding: 8px 10px;
-      border-top: 1px solid rgba(255, 244, 223, .16);
-      color: rgba(255, 244, 223, .74);
-      font-size: 12px;
-    }
-
-    .mini-stat b {
-      display: block;
-      color: #fff4df;
-      font-size: 22px;
-      line-height: 1;
-      font-family: Georgia, serif;
-    }
-
-    main {
-      padding: 24px 0 54px;
+      gap: 8px;
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 15px;
     }
 
     .section {
-      margin-top: 16px;
-      padding: 24px;
-      background: rgba(255, 249, 237, .76);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      box-shadow: 0 14px 35px rgba(63, 39, 21, .07);
-    }
-
-    .section.dark {
-      color: #fff4df;
-      background:
-        linear-gradient(135deg, rgba(32,18,11,.98), rgba(54,32,22,.97)),
-        var(--dark);
-      border-color: rgba(255, 244, 223, .14);
+      padding: 26px 0;
+      border-bottom: 1px solid var(--line);
     }
 
     .section-head {
       display: grid;
-      grid-template-columns: 140px minmax(0, 1fr);
+      grid-template-columns: 170px minmax(0, 1fr);
       gap: 20px;
-      align-items: start;
       margin-bottom: 18px;
     }
 
-    .kicker {
-      color: var(--amber);
-      font-weight: 900;
+    .label {
+      color: var(--accent);
       font-size: 12px;
-      letter-spacing: .12em;
+      font-weight: 900;
+      letter-spacing: .08em;
       text-transform: uppercase;
     }
 
-    .section.dark .kicker {
-      color: var(--amber-2);
-    }
-
-    h2 {
-      font-size: clamp(28px, 3vw, 42px);
-      line-height: 1.05;
-    }
-
     .section-copy {
-      max-width: 800px;
-      margin: 10px 0 0;
+      max-width: 760px;
+      margin-top: 8px;
       color: var(--muted);
       font-size: 16px;
     }
 
-    .section.dark .section-copy,
-    .section.dark p,
-    .section.dark li {
-      color: rgba(255, 244, 223, .76);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .grid-3 {
+    .cards {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .item {
+    .cards.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card {
       padding: 16px;
+      background: var(--paper);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: rgba(255, 255, 255, .44);
     }
 
-    .section.dark .item {
-      background: rgba(255,255,255,.055);
-      border-color: rgba(255, 244, 223, .14);
+    .card h3 {
+      margin-bottom: 8px;
     }
 
-    .item h3 {
-      margin-bottom: 10px;
-      font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-      font-size: 16px;
-      line-height: 1.2;
-    }
-
-    .item p,
-    .item li {
-      margin: 0;
+    .card p {
       color: var(--muted);
-      font-size: 14px;
+      font-size: 15px;
     }
 
-    .item ul {
-      display: grid;
-      gap: 8px;
-      margin: 0;
-      padding-left: 18px;
-    }
-
-    .step-list {
+    .steps {
       display: grid;
       gap: 10px;
-      counter-reset: steps;
+      counter-reset: step;
     }
 
     .step {
-      position: relative;
       display: grid;
-      grid-template-columns: 54px minmax(0, 1fr);
+      grid-template-columns: 56px minmax(0, 1fr);
       gap: 14px;
       padding: 16px;
-      background: rgba(255, 255, 255, .48);
+      background: var(--paper);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      counter-increment: steps;
+      counter-increment: step;
     }
 
     .step::before {
-      content: counter(steps, decimal-leading-zero);
+      content: counter(step, decimal-leading-zero);
       display: grid;
       place-items: center;
-      width: 44px;
-      height: 44px;
-      color: #fff7e8;
-      background: var(--dark);
+      width: 42px;
+      height: 42px;
+      color: #fff;
+      background: var(--ink);
       border-radius: 50%;
-      font-family: Georgia, serif;
-      font-size: 16px;
       font-weight: 800;
     }
 
-    .step h3 {
-      font-size: 19px;
-      margin-bottom: 6px;
+    .step p {
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 15px;
     }
 
-    .step p {
-      margin: 0;
+    .source-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(180, 107, 42, .22);
+      border-radius: 999px;
+      color: #54351d;
+      font-size: 14px;
+      font-weight: 750;
+    }
+
+    .note {
+      margin-top: 14px;
+      padding: 14px 16px;
+      color: #3c3026;
+      background: #f3eadc;
+      border-left: 4px solid var(--green);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      font-size: 15px;
+    }
+
+    .note.warning {
+      border-left-color: var(--red);
+    }
+
+    .table {
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: .9fr 1.2fr 1fr;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .row:last-child {
+      border-bottom: 0;
+    }
+
+    .cell {
+      padding: 13px 14px;
+      border-right: 1px solid var(--line);
       color: var(--muted);
       font-size: 14px;
     }
 
-    .tag-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-top: 10px;
+    .cell:last-child {
+      border-right: 0;
     }
 
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      min-height: 28px;
-      padding: 5px 8px;
-      color: #49311f;
-      background: rgba(217, 146, 48, .14);
-      border: 1px solid rgba(217, 146, 48, .26);
-      border-radius: 999px;
+    .row.head .cell {
+      color: var(--ink);
+      background: #f0e2d0;
       font-size: 12px;
-      font-weight: 750;
+      font-weight: 850;
+      letter-spacing: .05em;
+      text-transform: uppercase;
     }
 
-    .flow {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .flow-card {
-      position: relative;
-      min-height: 150px;
-      padding: 15px;
-      background: rgba(255, 255, 255, .07);
-      border: 1px solid rgba(255, 244, 223, .16);
-      border-radius: var(--radius);
-    }
-
-    .flow-card::after {
-      content: "";
-      position: absolute;
-      top: 28px;
-      right: -12px;
-      width: 12px;
-      height: 1px;
-      background: rgba(243, 196, 109, .55);
-    }
-
-    .flow-card:last-child::after { display: none; }
-
-    .flow-card b {
+    .cell strong {
       display: block;
-      margin-bottom: 16px;
-      color: var(--amber-2);
-      font-family: Georgia, serif;
-      font-size: 28px;
-      line-height: 1;
+      color: var(--ink);
     }
 
-    .flow-card h3 {
-      color: #fff4df;
-      font-size: 16px;
-      margin-bottom: 10px;
-    }
-
-    .code-panel {
+    .code {
       overflow: hidden;
-      border: 1px solid rgba(32, 18, 11, .18);
+      background: #21170f;
+      color: #fff7ea;
       border-radius: var(--radius);
-      background: #1b120d;
-      color: #f7efe1;
+      border: 1px solid #3d2b1e;
     }
 
-    .code-head {
+    .code-title {
       display: flex;
       justify-content: space-between;
       gap: 12px;
-      padding: 12px 16px;
-      color: rgba(255, 244, 223, .72);
-      border-bottom: 1px solid rgba(255, 244, 223, .12);
+      padding: 10px 14px;
+      color: #dec9ae;
+      border-bottom: 1px solid rgba(255, 255, 255, .12);
       font-size: 12px;
-      letter-spacing: .08em;
+      font-weight: 750;
+      letter-spacing: .06em;
       text-transform: uppercase;
     }
 
@@ -514,100 +316,35 @@
       white-space: pre-wrap;
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
       font-size: 13px;
-      line-height: 1.55;
-    }
-
-    .table {
-      width: 100%;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: rgba(255,255,255,.42);
-    }
-
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1.3fr 1.1fr;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .row:last-child { border-bottom: 0; }
-
-    .cell {
-      padding: 12px 14px;
-      border-right: 1px solid var(--line);
-      font-size: 14px;
-      color: var(--muted);
-    }
-
-    .cell:last-child { border-right: 0; }
-
-    .row.head .cell {
-      color: var(--ink);
-      background: rgba(217, 146, 48, .14);
-      font-weight: 850;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      font-size: 12px;
-    }
-
-    .cell strong {
-      display: block;
-      color: var(--ink);
-      font-size: 15px;
-    }
-
-    .note {
-      margin-top: 18px;
-      padding: 16px 18px;
-      color: #4d3726;
-      background: rgba(63, 116, 86, .10);
-      border-left: 4px solid var(--green);
-      border-radius: 0 var(--radius) var(--radius) 0;
-      font-size: 15px;
-    }
-
-    .warning {
-      background: rgba(169, 66, 50, .10);
-      border-left-color: var(--red);
+      line-height: 1.5;
     }
 
     footer {
-      padding: 34px 0 54px;
+      padding-top: 20px;
       color: var(--muted);
       font-size: 13px;
     }
 
-    .refs {
+    .links {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 12px;
+      gap: 10px;
+      margin-top: 10px;
     }
 
-    .refs a {
+    .links a {
       padding: 7px 10px;
-      background: rgba(255,255,255,.42);
+      background: var(--paper);
       border: 1px solid var(--line);
       border-radius: 999px;
       text-decoration: none;
     }
 
-    @media (max-width: 920px) {
-      .hero {
-        grid-template-columns: 1fr;
-        padding: 28px;
-      }
-
+    @media (max-width: 820px) {
+      .hero,
       .section-head,
-      .grid-2,
-      .grid-3,
-      .flow {
-        grid-template-columns: 1fr;
-      }
-
-      .flow-card::after { display: none; }
-
+      .cards,
+      .cards.two,
       .row {
         grid-template-columns: 1fr;
       }
@@ -617,258 +354,204 @@
         border-bottom: 1px solid var(--line);
       }
 
-      .cell:last-child { border-bottom: 0; }
+      .cell:last-child {
+        border-bottom: 0;
+      }
     }
 
-    @media (max-width: 620px) {
-      .page { width: min(100% - 24px, 1180px); }
-      .topbar { align-items: flex-start; flex-direction: column; }
-      .hero, .section { padding: 22px; }
-      .step { grid-template-columns: 1fr; }
-      .source-map { min-height: auto; }
-      .map-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; }
-      .map-grid::before { display: none; }
-      .node.core { grid-column: 1 / -1; grid-row: auto; transform: none; }
-      .node { min-height: 38px; }
-      .node span { display: none; }
-      .map-foot { grid-template-columns: 1fr; }
-      .mini-stat { display: none; }
+    @media (max-width: 560px) {
+      .page {
+        width: min(100% - 24px, 1040px);
+        padding-top: 18px;
+      }
+
+      .topline {
+        display: grid;
+        gap: 6px;
+      }
+
+      .hero {
+        padding-top: 20px;
+      }
+
+      .lead {
+        font-size: 16px;
+      }
+
+      .step {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
 <body>
   <div class="page">
-    <header class="topbar">
-      <div class="brand-mark"><span>ЯП</span><span>Review Intelligence</span></div>
-      <div>Публичные отзывы · Упоминания · Карта действий</div>
+    <header class="topline">
+      <div>Ян Примус</div>
+      <div>Отзывы · упоминания · аналитика · автоматизация</div>
     </header>
 
     <section class="hero">
       <div>
-        <div class="eyebrow">Клиентская схема работы</div>
-        <h1>Ян Примус: карта отзывов и публичных упоминаний</h1>
-        <p class="lead">Собираем разрозненные отзывы, публикации и сигналы гостей в одну систему: где хвалят, где болит, что повторяется по филиалам и какие решения можно принять без гадания на ощущениях.</p>
-        <div class="hero-actions">
-          <span class="pill">1. Карта филиалов и площадок</span>
-          <span class="pill">2. Сбор отзывов и публикаций</span>
-          <span class="pill">3. Аналитика тем и рисков</span>
-          <span class="pill">4. Еженедельный мониторинг</span>
-        </div>
+        <p class="eyebrow">Клиентская схема</p>
+        <h1>Карта отзывов и публичных упоминаний</h1>
+        <p class="lead">Собираем отзывы и открытые упоминания ресторана в одну систему: где хвалят, где повторяются проблемы, что отличается по филиалам и какие действия нужны команде.</p>
       </div>
 
-      <aside class="source-map" aria-label="Карта источников">
-        <div class="map-title">
-          <span>Карта поиска</span>
-          <span>Москва · ресторанная сеть</span>
-        </div>
-        <div class="map-grid">
-          <div class="node"><strong>Яндекс</strong><span>Отзывы, рейтинг, карточки филиалов, ответы бизнеса</span></div>
-          <div class="node"><strong>2ГИС</strong><span>Карточки, отзывы, локальные сигналы по точкам</span></div>
-          <div class="node"><strong>Google</strong><span>Профили, отзывы гостей, фото и оценки</span></div>
-          <div class="node"><strong>Соцсети</strong><span>VK, Telegram, Дзен, YouTube, короткие отзывы и посты</span></div>
-          <div class="node core"><strong>Ян Примус</strong><span>Единая база отзывов, тем, цитат и действий по филиалам</span></div>
-          <div class="node"><strong>Каталоги</strong><span>Zoon, TripAdvisor, Afisha, Restoclub и городские подборки</span></div>
-          <div class="node"><strong>Exa API</strong><span>Открытый веб: статьи, подборки, публикации, индексируемые страницы</span></div>
-          <div class="node"><strong>СМИ</strong><span>Упоминания бренда, обзоры, рейтинги, ресторанные материалы</span></div>
-          <div class="node"><strong>Кабинеты</strong><span>Доступы клиента, выгрузки, уведомления, история ответов</span></div>
-        </div>
-        <div class="map-foot">
-          <div class="mini-stat"><b>360°</b>карта публичных сигналов</div>
-          <div class="mini-stat"><b>1</b>таблица для команды</div>
-        </div>
+      <aside class="summary">
+        <h2>Что получит команда</h2>
+        <ul>
+          <li>единый реестр источников и филиалов;</li>
+          <li>таблицу отзывов, цитат и публичных упоминаний;</li>
+          <li>темы, тональность и повторяющиеся паттерны;</li>
+          <li>еженедельный дайджест и карту действий.</li>
+        </ul>
       </aside>
     </section>
 
     <main>
       <section class="section">
         <div class="section-head">
-          <div class="kicker">Итог работы</div>
+          <div class="label">Задача</div>
           <div>
-            <h2>Не “отзывы ради отзывов”, а управляемая система репутации</h2>
-            <p class="section-copy">На выходе клиент видит не свалку ссылок, а понятную картину: что гости считают сильными сторонами, какие претензии повторяются, где проблема локальная, где системная, какие цитаты можно использовать в коммуникациях и какие темы требуют ответа команды.</p>
+            <h2>Не просто собрать ссылки, а понять, что говорят гости</h2>
+            <p class="section-copy">Отзывы полезны только тогда, когда их можно сравнивать. Поэтому каждый сигнал привязывается к источнику, филиалу, теме, тону и возможному действию: ответить, проверить, исправить, усилить в коммуникации.</p>
           </div>
         </div>
 
-        <div class="grid-3">
-          <div class="item">
-            <h3>Карта источников</h3>
-            <p>Где именно люди говорят о бренде: карточки филиалов, ресторанные каталоги, соцсети, публикации, подборки и открытый веб.</p>
-          </div>
-          <div class="item">
-            <h3>Карта тем</h3>
-            <p>Кухня, пиво, сервис, скорость, бронь, цена, атмосфера, шум, бизнес-ланч, банкеты, доставка, желание вернуться.</p>
-          </div>
-          <div class="item">
-            <h3>Карта действий</h3>
-            <p>Что отвечать, что исправлять, что усиливать в сервисе, что забирать в контент и где нужен отдельный разговор с филиалом.</p>
-          </div>
+        <div class="cards">
+          <article class="card">
+            <h3>Репутация</h3>
+            <p>Где растет негатив, где сильные оценки, что повторяется чаще всего.</p>
+          </article>
+          <article class="card">
+            <h3>Сервис</h3>
+            <p>Какие претензии связаны с ожиданием, бронью, персоналом, кухней или атмосферой.</p>
+          </article>
+          <article class="card">
+            <h3>Контент</h3>
+            <p>Какие цитаты и темы можно забрать в публикации, ответы и social proof.</p>
+          </article>
         </div>
       </section>
 
       <section class="section">
         <div class="section-head">
-          <div class="kicker">Как ищем</div>
+          <div class="label">Шаги</div>
           <div>
-            <h2>Пошаговая карта сбора</h2>
-            <p class="section-copy">Сначала фиксируем правильные карточки бренда и филиалы. Потом собираем отзывы и упоминания из доступных источников. Только после этого подключаем AI-анализ, чтобы не автоматизировать хаос. Да, скучно. Зато работает.</p>
+            <h2>Как строится поиск</h2>
+            <p class="section-copy">Сначала фиксируем карту бренда и филиалов. Потом собираем отзывы и открытые упоминания. После этого подключаем AI-анализ и регулярный мониторинг.</p>
           </div>
         </div>
 
-        <div class="step-list">
+        <div class="steps">
           <article class="step">
-            <div></div>
             <div>
-              <h3>Собираем реестр филиалов и вариантов названия</h3>
-              <p>Фиксируем адреса, официальные карточки, написания “Ян Примус”, “Jan Primus”, “Ян-Примус”, привязку к району и ссылкам на площадки. Это основа, без нее отзывы легко перемешиваются между точками.</p>
-              <div class="tag-row">
-                <span class="tag">филиал</span>
-                <span class="tag">адрес</span>
-                <span class="tag">карточка</span>
-                <span class="tag">варианты названия</span>
-              </div>
+              <h3>Реестр филиалов</h3>
+              <p>Фиксируем адреса, официальные карточки и варианты названия: “Ян Примус”, “Ян-Примус”, “Jan Primus”, плюс филиалы и районы.</p>
             </div>
           </article>
-
           <article class="step">
-            <div></div>
             <div>
-              <h3>Подключаем площадки с отзывами</h3>
-              <p>Приоритет у источников, где гости оставляют оценки и текст: Яндекс, 2ГИС, Google, Zoon, TripAdvisor, ресторанные каталоги. Если у клиента есть доступы к кабинетам, используем их как самый чистый канал данных.</p>
-              <div class="tag-row">
-                <span class="tag">оценка</span>
-                <span class="tag">текст отзыва</span>
-                <span class="tag">дата</span>
-                <span class="tag">филиал</span>
-              </div>
+              <h3>Площадки с отзывами</h3>
+              <p>Проверяем карточки на Яндексе, 2ГИС, Google, Zoon, TripAdvisor и ресторанных каталогах. При наличии доступов используем кабинеты клиента.</p>
             </div>
           </article>
-
           <article class="step">
-            <div></div>
             <div>
-              <h3>Добавляем открытый веб через Exa API</h3>
-              <p>Exa используем для того, что хорошо делает поисковый API: найти публикации, подборки, страницы и открытые упоминания бренда в интернете. Это не замена кабинетам отзывов, а второй слой мониторинга.</p>
-              <div class="tag-row">
-                <span class="tag">публикации</span>
-                <span class="tag">подборки</span>
-                <span class="tag">упоминания</span>
-                <span class="tag">цитаты</span>
-              </div>
+              <h3>Открытый веб через Exa API</h3>
+              <p>Exa помогает находить публикации, подборки, городские материалы и индексируемые страницы с упоминанием бренда.</p>
             </div>
           </article>
-
           <article class="step">
-            <div></div>
             <div>
-              <h3>Нормализуем все в одну таблицу</h3>
-              <p>Каждая запись получает единый формат: источник, ссылка, дата, филиал, рейтинг, текст, тема, тональность, сила сигнала, цитата, рекомендуемое действие. После этого данные можно сравнивать, а не просто читать.</p>
-              <div class="tag-row">
-                <span class="tag">тональность</span>
-                <span class="tag">тема</span>
-                <span class="tag">цитата</span>
-                <span class="tag">action owner</span>
-              </div>
+              <h3>Единая таблица</h3>
+              <p>Все записи приводятся к одному формату: источник, дата, филиал, рейтинг, текст, цитата, тема, тональность и рекомендуемое действие.</p>
             </div>
           </article>
-
           <article class="step">
-            <div></div>
             <div>
-              <h3>Делаем аналитический слой</h3>
-              <p>AI группирует отзывы по темам, находит повторы, отделяет единичный шум от устойчивого паттерна, предлагает вопросы для проверки и собирает еженедельный дайджест для команды.</p>
-              <div class="tag-row">
-                <span class="tag">паттерны</span>
-                <span class="tag">риски</span>
-                <span class="tag">похвала</span>
-                <span class="tag">операционные решения</span>
-              </div>
+              <h3>Дайджест и решения</h3>
+              <p>Команда получает короткий отчет: что изменилось, где риск, где сильная цитата, какой филиал требует внимания.</p>
             </div>
           </article>
-        </div>
-      </section>
-
-      <section class="section dark">
-        <div class="section-head">
-          <div class="kicker">Автоматизация</div>
-          <div>
-            <h2>Путь от разового аудита к живой системе</h2>
-            <p class="section-copy">Автоматизировать лучше поэтапно: сначала доказать ценность на одном срезе, потом включить регулярность, потом уже строить дашборд и правила реакции. Так команда не тонет в красивой, но бесполезной машине.</p>
-          </div>
-        </div>
-
-        <div class="flow">
-          <div class="flow-card">
-            <b>01</b>
-            <h3>Разовый аудит</h3>
-            <p>Собираем базовую картину по филиалам и источникам за выбранный период. Формат: таблица, выводы, цитаты, карта действий.</p>
-          </div>
-          <div class="flow-card">
-            <b>02</b>
-            <h3>Еженедельный сбор</h3>
-            <p>Настраиваем регулярный поиск открытых упоминаний, выгрузки из доступных кабинетов и ручную проверку спорных записей.</p>
-          </div>
-          <div class="flow-card">
-            <b>03</b>
-            <h3>Дайджест команды</h3>
-            <p>Каждую неделю команда получает короткий отчет: что изменилось, где всплеск негатива, что хвалят, что требует ответа.</p>
-          </div>
-          <div class="flow-card">
-            <b>04</b>
-            <h3>Закрытый цикл</h3>
-            <p>Каждый важный сигнал получает владельца: ответить гостю, проверить филиал, обновить скрипт сервиса, забрать цитату в контент.</p>
-          </div>
         </div>
       </section>
 
       <section class="section">
         <div class="section-head">
-          <div class="kicker">Exa API</div>
+          <div class="label">Источники</div>
           <div>
-            <h2>Как используем Exa в этой задаче</h2>
-            <p class="section-copy">Exa нужен как слой открытого веб-поиска: он помогает находить страницы и вытаскивать из них чистый текст для дальнейшей классификации. Отзывы из закрытых кабинетов и карточек лучше брать через доступы клиента или согласованные выгрузки.</p>
+            <h2>Где ищем</h2>
+            <p class="section-copy">Источники делятся на два слоя: площадки с отзывами и открытый веб. Это важно, потому что у них разные правила доступа и разная надежность данных.</p>
           </div>
         </div>
 
-        <div class="grid-2">
-          <div class="item">
-            <h3>Что ищем через Exa</h3>
-            <ul>
-              <li>публикации и обзоры ресторанов с упоминанием “Ян Примус”;</li>
-              <li>подборки “куда сходить” и рейтинги ресторанов;</li>
-              <li>страницы с цитатами гостей и городскими обсуждениями;</li>
-              <li>старые материалы, которые продолжают индексироваться;</li>
-              <li>сравнения с конкурентами и контекст рынка.</li>
-            </ul>
-          </div>
-          <div class="item">
-            <h3>Что не обещаем через Exa</h3>
-            <ul>
-              <li>полную выгрузку всех отзывов из Яндекс Карт;</li>
-              <li>доступ к закрытым данным без кабинетов клиента;</li>
-              <li>идеальную атрибуцию филиала без сверки адресов;</li>
-              <li>автоматические выводы без человеческой проверки.</li>
-            </ul>
-          </div>
+        <div class="source-list">
+          <span class="chip">Яндекс Бизнес</span>
+          <span class="chip">Яндекс Карты</span>
+          <span class="chip">2ГИС</span>
+          <span class="chip">Google Business</span>
+          <span class="chip">Zoon</span>
+          <span class="chip">TripAdvisor</span>
+          <span class="chip">Restoclub / Afisha</span>
+          <span class="chip">VK</span>
+          <span class="chip">Telegram</span>
+          <span class="chip">Дзен</span>
+          <span class="chip">СМИ и блоги</span>
+          <span class="chip">Exa API</span>
         </div>
 
         <div class="note">
-          По Яндексу базовый рабочий путь: доступ в Яндекс Бизнес или согласованная выгрузка из кабинета. API поиска организаций Яндекса полезен для поиска и сверки карточек, но это не канал полноценной выгрузки всех отзывов.
+          По Яндексу базовый рабочий путь: доступ в Яндекс Бизнес или согласованная выгрузка из кабинета. Гео-API Яндекса полезны для поиска и сверки карточек, но не являются полноценным каналом выгрузки всех отзывов.
         </div>
       </section>
 
       <section class="section">
         <div class="section-head">
-          <div class="kicker">Запросы</div>
+          <div class="label">Exa API</div>
           <div>
-            <h2>Стартовый набор поисковых формул</h2>
-            <p class="section-copy">Эти запросы нужны не для красивого отчета, а чтобы не пропустить разные типы следов: отзывы, публикации, подборки, проблемы сервиса, филиальные упоминания и конкурентный контекст.</p>
+            <h2>Что делает Exa в этой схеме</h2>
+            <p class="section-copy">Exa используется для открытого веба: найти страницы, где бренд уже упоминается, и получить текст публикаций для дальнейшей классификации.</p>
           </div>
         </div>
 
-        <div class="code-panel">
-          <div class="code-head">
+        <div class="cards two">
+          <article class="card">
+            <h3>Подходит для</h3>
+            <ul>
+              <li>обзоров и подборок ресторанов;</li>
+              <li>городских публикаций;</li>
+              <li>страниц с упоминанием бренда;</li>
+              <li>контекста конкурентов;</li>
+              <li>старых материалов, которые продолжают индексироваться.</li>
+            </ul>
+          </article>
+          <article class="card">
+            <h3>Не заменяет</h3>
+            <ul>
+              <li>доступ к кабинетам отзывов;</li>
+              <li>официальную историю ответов бизнеса;</li>
+              <li>ручную проверку спорных сигналов;</li>
+              <li>привязку к филиалу без сверки адреса.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="label">Запросы</div>
+          <div>
+            <h2>Стартовые поисковые формулы</h2>
+            <p class="section-copy">Набор можно расширять по филиалам, адресам, конкурентам и конкретным темам сервиса.</p>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-title">
             <span>Open web queries</span>
-            <span>для Exa / ручной проверки</span>
+            <span>для Exa и ручной проверки</span>
           </div>
           <pre>"Ян Примус" отзывы Москва
 "Ян Примус" ресторан отзывы
@@ -891,17 +574,85 @@
 
       <section class="section">
         <div class="section-head">
-          <div class="kicker">ТЗ для Researcher</div>
+          <div class="label">Данные</div>
           <div>
-            <h2>Промпт для сбора упоминаний бренда</h2>
-            <p class="section-copy">Это клиентская версия задания для исследовательского агента. Она не просит “написать текст”, а просит собрать базу сигналов, доказательства и выводы, которые потом можно использовать в сервисе, репутации и коммуникациях.</p>
+            <h2>Единый формат записи</h2>
+            <p class="section-copy">Такую структуру можно вести в Google Sheets, Airtable, Notion или базе. Главное не менять поля каждую неделю, пожалуйста. Иначе аналитика превращается в археологию.</p>
           </div>
         </div>
 
-        <div class="code-panel">
-          <div class="code-head">
+        <div class="table">
+          <div class="row head">
+            <div class="cell">Поле</div>
+            <div class="cell">Что фиксируем</div>
+            <div class="cell">Зачем нужно</div>
+          </div>
+          <div class="row">
+            <div class="cell"><strong>Источник и ссылка</strong></div>
+            <div class="cell">Площадка, URL, тип источника</div>
+            <div class="cell">Проверка и доказательная база</div>
+          </div>
+          <div class="row">
+            <div class="cell"><strong>Филиал</strong></div>
+            <div class="cell">Адрес, район, карточка организации</div>
+            <div class="cell">Сравнение точек между собой</div>
+          </div>
+          <div class="row">
+            <div class="cell"><strong>Текст и цитата</strong></div>
+            <div class="cell">Фрагмент отзыва или публикации</div>
+            <div class="cell">Контент, ответы, качественная аналитика</div>
+          </div>
+          <div class="row">
+            <div class="cell"><strong>Тема и тональность</strong></div>
+            <div class="cell">Категория, плюс/минус/нейтрально, сила сигнала</div>
+            <div class="cell">Приоритизация проблем и сильных сторон</div>
+          </div>
+          <div class="row">
+            <div class="cell"><strong>Действие</strong></div>
+            <div class="cell">Ответить, проверить, передать филиалу, использовать в контенте</div>
+            <div class="cell">Переход от аналитики к работе команды</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="label">Автоматизация</div>
+          <div>
+            <h2>Как это развивать дальше</h2>
+            <p class="section-copy">Логика простая: сначала разовый аудит, потом регулярность, потом дашборд и закрытый цикл действий.</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <article class="card">
+            <h3>1. Разовый аудит</h3>
+            <p>Собираем базовый срез по филиалам и источникам. Проверяем, какие данные реально доступны и где есть пробелы.</p>
+          </article>
+          <article class="card">
+            <h3>2. Еженедельный мониторинг</h3>
+            <p>Добавляем регулярный поиск, обновление таблицы, AI-классификацию и короткий дайджест для команды.</p>
+          </article>
+          <article class="card">
+            <h3>3. Закрытый цикл</h3>
+            <p>Важные сигналы получают владельца: ответ гостю, проверка филиала, изменение процесса или тема для контента.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head">
+          <div class="label">Промпт</div>
+          <div>
+            <h2>Задание для исследовательского агента</h2>
+            <p class="section-copy">Эта формулировка подходит для первого ручного сбора и для будущей автоматизации.</p>
+          </div>
+        </div>
+
+        <div class="code">
+          <div class="code-title">
             <span>Research prompt</span>
-            <span>можно использовать как основу</span>
+            <span>основа для сбора</span>
           </div>
           <pre>Задача: собрать публичные отзывы и упоминания ресторана “Ян Примус” в Москве.
 
@@ -932,92 +683,16 @@
 топ-10 рисков,
 рекомендации: что ответить, что проверить, что усилить в коммуникации.</pre>
         </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <div class="kicker">Данные</div>
-          <div>
-            <h2>Единый формат записи</h2>
-            <p class="section-copy">Если с самого начала договориться о полях, дальше все можно автоматизировать без мучений. Вот минимальная структура для Google Sheets, Airtable, Notion или базы.</p>
-          </div>
-        </div>
-
-        <div class="table" role="table" aria-label="Структура данных">
-          <div class="row head" role="row">
-            <div class="cell" role="columnheader">Поле</div>
-            <div class="cell" role="columnheader">Что фиксируем</div>
-            <div class="cell" role="columnheader">Зачем нужно</div>
-          </div>
-          <div class="row" role="row">
-            <div class="cell"><strong>Источник и ссылка</strong></div>
-            <div class="cell">Площадка, URL, тип источника</div>
-            <div class="cell">Проверка, повторный доступ, доказательная база</div>
-          </div>
-          <div class="row" role="row">
-            <div class="cell"><strong>Филиал</strong></div>
-            <div class="cell">Адрес, район, карточка организации</div>
-            <div class="cell">Сравнение точек между собой</div>
-          </div>
-          <div class="row" role="row">
-            <div class="cell"><strong>Текст и цитата</strong></div>
-            <div class="cell">Полный фрагмент и короткая точная цитата</div>
-            <div class="cell">Контент, ответы, качественная аналитика</div>
-          </div>
-          <div class="row" role="row">
-            <div class="cell"><strong>Тема и тональность</strong></div>
-            <div class="cell">Категория, плюс/минус/нейтрально, сила сигнала</div>
-            <div class="cell">Приоритизация проблем и сильных сторон</div>
-          </div>
-          <div class="row" role="row">
-            <div class="cell"><strong>Рекомендованное действие</strong></div>
-            <div class="cell">Ответить, проверить, передать филиалу, использовать в контенте</div>
-            <div class="cell">Переход от аналитики к решению</div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section">
-        <div class="section-head">
-          <div class="kicker">Финальная схема</div>
-          <div>
-            <h2>Как это выглядит после запуска</h2>
-            <p class="section-copy">Один раз в неделю команда получает короткую картину по бренду: что нового, что повторилось, где нужен ответ, где есть повод для контента, что уходит в операционную проверку.</p>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div class="item">
-            <h3>Еженедельный дайджест</h3>
-            <ul>
-              <li>новые отзывы и упоминания по источникам;</li>
-              <li>главные положительные и отрицательные темы;</li>
-              <li>филиалы с необычной динамикой;</li>
-              <li>точные цитаты гостей;</li>
-              <li>рекомендации для ответов и контента.</li>
-            </ul>
-          </div>
-          <div class="item">
-            <h3>Месячный срез</h3>
-            <ul>
-              <li>динамика репутации по филиалам;</li>
-              <li>повторяющиеся операционные проблемы;</li>
-              <li>сильные стороны бренда глазами гостей;</li>
-              <li>контентные темы с подтверждением отзывами;</li>
-              <li>решения, которые стоит закрепить в процессах.</li>
-            </ul>
-          </div>
-        </div>
 
         <div class="note warning">
-          Важный принцип: AI помогает читать массив отзывов быстрее, но финальные выводы, ответы гостям и управленческие решения остаются за командой. Это репутация ресторана, а не автопилот.
+          AI помогает быстрее разобрать массив данных, но финальные ответы гостям и управленческие решения остаются за командой.
         </div>
       </section>
     </main>
 
     <footer>
       <div>Справочные источники для технической части:</div>
-      <div class="refs">
+      <div class="links">
         <a href="https://exa.ai/docs/reference/search" target="_blank" rel="noreferrer">Exa Search API</a>
         <a href="https://exa.ai/docs/reference/search-api-guide" target="_blank" rel="noreferrer">Exa API guide</a>
         <a href="https://yandex.com/support/business-priority/en/manage/reviews" target="_blank" rel="noreferrer">Yandex Business reviews</a>
